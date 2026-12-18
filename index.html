@@ -6,29 +6,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1020">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Usage Monitor</title>
+<title>Usage Monitor v3</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:22px;background:#0b1020;color:#f8fafc;font-family:system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}
-main{width:100%;max-width:460px;background:#151d30;border:1px solid #29354d;border-radius:24px;padding:23px;box-shadow:0 15px 45px #0005}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
-h1{font-size:21px;margin:0}
-.tag{font-size:11px;background:#26354d;padding:7px 10px;border-radius:20px;color:#cbd5e1}
+body{margin:0;padding:20px;background:#0b1020;color:#f8fafc;font-family:system-ui,sans-serif;min-height:100vh}
+main{width:100%;max-width:480px;margin:auto;background:#151d30;border:1px solid #29354d;border-radius:24px;padding:22px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+h1{font-size:22px;margin:0}
+.tag{font-size:11px;background:#26354d;padding:7px 10px;border-radius:20px}
 .card{padding:19px 0;border-top:1px solid #29354d}
 .top{display:flex;justify-content:space-between;align-items:center}
 .name{font-weight:700;font-size:16px}
 .percent{font-size:27px;font-weight:750}
 .green{color:#4ade80}.blue{color:#60a5fa}
 .track{height:13px;background:#29354d;border-radius:20px;overflow:hidden;margin:15px 0 9px}
-.fill{height:100%;border-radius:20px;transition:width .25s}
+.fill{height:100%;border-radius:20px;transition:width .2s}
 .greenfill{background:#22c55e}.bluefill{background:#3b82f6}
 .sub{display:flex;justify-content:space-between;color:#9caec8;font-size:12px}
-input[type=range]{width:100%;margin-top:17px;accent-color:#60a5fa}
-input[type=datetime-local]{width:100%;background:#0b1020;color:white;border:1px solid #35435d;padding:10px;border-radius:9px;margin-top:8px}
-.reset{font-size:12px;color:#9caec8;margin-top:14px}
-button{width:100%;padding:15px;border:0;border-radius:13px;font-size:15px;font-weight:700;background:#dbeafe;color:#10213c;margin-top:15px}
-button.secondary{background:#26354d;color:white;margin-top:9px}
-.note{font-size:11px;line-height:1.5;color:#9caec8;margin-top:19px}
+input[type=range]{width:100%;margin:17px 0;accent-color:#60a5fa}
+input[type=datetime-local]{width:100%;background:#0b1020;color:white;border:1px solid #35435d;padding:12px;border-radius:10px;margin-top:8px}
+.reset{font-size:12px;color:#9caec8;margin-top:12px}
+.countdown{font-size:17px;font-weight:700;margin-top:5px;color:#fbbf24}
+button{width:100%;padding:15px;border:0;border-radius:13px;font-size:15px;font-weight:700;background:#dbeafe;color:#10213c;margin-top:12px}
+.secondary{background:#26354d;color:white}
+.note{font-size:11px;line-height:1.5;color:#9caec8;margin-top:18px}
+.history-item{background:#202b42;border-radius:12px;padding:12px;margin-top:9px;font-size:13px}
+.history-item strong{display:block;margin-bottom:5px}
+.history-empty{color:#9caec8;font-size:13px;padding:12px 0}
 footer{text-align:center;font-size:10px;color:#71829e;margin-top:20px}
 </style>
 </head>
@@ -36,7 +40,7 @@ footer{text-align:center;font-size:10px;color:#71829e;margin-top:20px}
 <main>
 <header>
 <h1>Usage Monitor</h1>
-<span class="tag">PANEL v2</span>
+<span class="tag">PANEL v3</span>
 </header>
 
 <section class="card">
@@ -47,8 +51,9 @@ footer{text-align:center;font-size:10px;color:#71829e;margin-top:20px}
 <div class="track"><div class="fill greenfill" id="b1" style="width:0%"></div></div>
 <div class="sub"><span id="u1">0% utilizado</span><span id="r1">100% disponible</span></div>
 <input type="range" id="s1" min="0" max="100" value="0">
-<div class="reset">Próximo reinicio:</div>
+<div class="reset">Próximo reinicio</div>
 <input type="datetime-local" id="d1">
+<div class="countdown" id="c1">Fecha no configurada</div>
 </section>
 
 <section class="card">
@@ -59,54 +64,123 @@ footer{text-align:center;font-size:10px;color:#71829e;margin-top:20px}
 <div class="track"><div class="fill bluefill" id="b2" style="width:0%"></div></div>
 <div class="sub"><span id="u2">0% utilizado</span><span id="r2">100% disponible</span></div>
 <input type="range" id="s2" min="0" max="100" value="0">
-<div class="reset">Próximo reinicio:</div>
+<div class="reset">Próximo reinicio</div>
 <input type="datetime-local" id="d2">
+<div class="countdown" id="c2">Fecha no configurada</div>
 </section>
 
 <section class="card">
-<div class="sub"><span>Última actualización</span><span id="updated">Sin datos</span></div>
-<button onclick="openUsage()">↻ Actualizar desde Usage oficial</button>
-<button class="secondary" onclick="save()">Guardar indicadores</button>
+<div class="sub"><span>Última actualización</span><span id="updated">Sin registros</span></div>
+<button onclick="openUsage()">↻ Abrir Usage oficial</button>
+<button class="secondary" onclick="saveRecord()">Guardar y registrar consumo</button>
+</section>
+
+<section class="card">
+<div class="top">
+<strong>Historial de consumo</strong>
+<span class="tag" id="total">0 registros</span>
+</div>
+<div id="history"><div class="history-empty">Todavía no hay registros.</div></div>
+<button class="secondary" onclick="clearHistory()">Borrar historial</button>
 </section>
 
 <p class="note">
-Los porcentajes se actualizan manualmente. Este panel no tiene acceso automático a los contadores privados de OpenAI. Los datos se guardan en este dispositivo.
+Los porcentajes se registran manualmente consultando Usage oficial. Las cuentas regresivas se calculan con las fechas que ingreses. El historial se almacena en este dispositivo.
 </p>
 <footer>CHATGPT USAGE MONITOR · JACOMN</footer>
 </main>
 
 <script>
 const ids=["s1","s2","d1","d2"];
+let historyData=[];
+
 function render(n){
- const v=+document.getElementById("s"+n).value;
+ const v=Number(document.getElementById("s"+n).value);
  document.getElementById("p"+n).textContent=v+"%";
  document.getElementById("b"+n).style.width=v+"%";
  document.getElementById("u"+n).textContent=v+"% utilizado";
  document.getElementById("r"+n).textContent=(100-v)+"% disponible";
 }
+
 [1,2].forEach(n=>{
  document.getElementById("s"+n).addEventListener("input",()=>render(n));
+ document.getElementById("d"+n).addEventListener("change",updateCountdowns);
 });
-function save(){
+
+function countdown(id,target){
+ const el=document.getElementById(id);
+ if(!target){el.textContent="Fecha no configurada";return;}
+ const diff=new Date(target).getTime()-Date.now();
+ if(Number.isNaN(diff)){el.textContent="Fecha inválida";return;}
+ if(diff<=0){el.textContent="Reinicio alcanzado";return;}
+ const days=Math.floor(diff/86400000);
+ const hours=Math.floor(diff%86400000/3600000);
+ const mins=Math.floor(diff%3600000/60000);
+ el.textContent="Faltan "+(days?days+" d ":"")+hours+" h "+mins+" min";
+}
+
+function updateCountdowns(){
+ countdown("c1",document.getElementById("d1").value);
+ countdown("c2",document.getElementById("d2").value);
+}
+
+function saveRecord(){
  const data={};
  ids.forEach(id=>data[id]=document.getElementById(id).value);
  localStorage.setItem("usageMonitor",JSON.stringify(data));
- [1,2].forEach(render);
- document.getElementById("updated").textContent=new Date().toLocaleString("es-CL");
- localStorage.setItem("usageUpdated",document.getElementById("updated").textContent);
+ const record={
+ date:new Date().toLocaleString("es-CL"),
+ window:Number(data.s1),
+ weekly:Number(data.s2)
+ };
+ historyData.unshift(record);
+ historyData=historyData.slice(0,50);
+ localStorage.setItem("usageHistory",JSON.stringify(historyData));
+ const now=new Date().toLocaleString("es-CL");
+ localStorage.setItem("usageUpdated",now);
+ document.getElementById("updated").textContent=now;
+ render(1);render(2);updateCountdowns();showHistory();
 }
+
+function showHistory(){
+ const box=document.getElementById("history");
+ document.getElementById("total").textContent=historyData.length+" registros";
+ if(!historyData.length){
+  box.innerHTML='<div class="history-empty">Todavía no hay registros.</div>';
+  return;
+ }
+ box.innerHTML=historyData.map(item=>
+  '<div class="history-item"><strong>'+item.date+'</strong>'+
+  'Ventana: '+item.window+'% utilizado · Semanal: '+item.weekly+'% utilizado</div>'
+ ).join("");
+}
+
+function clearHistory(){
+ if(!confirm("¿Borrar todo el historial guardado?"))return;
+ historyData=[];
+ localStorage.removeItem("usageHistory");
+ showHistory();
+}
+
 function load(){
  try{
- const data=JSON.parse(localStorage.getItem("usageMonitor")||"{}");
- ids.forEach(id=>{if(data[id]!==undefined)document.getElementById(id).value=data[id]});
- [1,2].forEach(render);
- document.getElementById("updated").textContent=localStorage.getItem("usageUpdated")||"Sin datos";
+  const data=JSON.parse(localStorage.getItem("usageMonitor")||"{}");
+  ids.forEach(id=>{
+   if(data[id]!==undefined)document.getElementById(id).value=data[id];
+  });
+  historyData=JSON.parse(localStorage.getItem("usageHistory")||"[]");
+  document.getElementById("updated").textContent=localStorage.getItem("usageUpdated")||"Sin registros";
  }catch(e){}
+ render(1);render(2);updateCountdowns();showHistory();
 }
+
 function openUsage(){
  window.open("https://chatgpt.com/#settings/Usage","_blank");
 }
+
 load();
+setInterval(updateCountdowns,30000);
+
 if("serviceWorker" in navigator){
  navigator.serviceWorker.register("./sw.js").catch(()=>{});
 }
