@@ -1,15 +1,15 @@
 
-const CACHE = "usage-monitor-v3";
+const CACHE = "usage-monitor-v4";
+
+const FILES = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest"
+];
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache =>
-      cache.addAll([
-        "./",
-        "./index.html",
-        "./manifest.webmanifest"
-      ])
-    )
+    caches.open(CACHE).then(cache => cache.addAll(FILES))
   );
   self.skipWaiting();
 });
@@ -22,19 +22,15 @@ self.addEventListener("activate", event => {
           .filter(key => key !== CACHE)
           .map(key => caches.delete(key))
       )
-    ).then(() => self.clients.claim())
+    )
   );
+  self.clients.claim();
 });
 
 self.addEventListener("fetch", event => {
-  if (
-    event.request.method === "GET" &&
-    new URL(event.request.url).origin === self.location.origin
-  ) {
-    event.respondWith(
-      caches.match(event.request).then(
-        cached => cached || fetch(event.request)
-      )
-    );
-  }
+  event.respondWith(
+    fetch(event.request).catch(() =>
+      caches.match(event.request)
+    )
+  );
 });
