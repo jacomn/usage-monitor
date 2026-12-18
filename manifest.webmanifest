@@ -1,0 +1,9 @@
+{
+  "name": "ChatGPT Usage Monitor",
+  "short_name": "Usage Monitor",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#111827",
+  "description": "Acceso rápido al panel oficial de uso de ChatGPT."
+}
