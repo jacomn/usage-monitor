@@ -6,18 +6,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1020">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Usage Monitor v3</title>
+<title>Usage Monitor v4</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:20px;background:#0b1020;color:#f8fafc;font-family:system-ui,sans-serif;min-height:100vh}
 main{width:100%;max-width:480px;margin:auto;background:#151d30;border:1px solid #29354d;border-radius:24px;padding:22px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
-h1{font-size:22px;margin:0}
+header,.top{display:flex;justify-content:space-between;align-items:center}
+header{margin-bottom:25px}h1{font-size:22px;margin:0}
 .tag{font-size:11px;background:#26354d;padding:7px 10px;border-radius:20px}
 .card{padding:19px 0;border-top:1px solid #29354d}
-.top{display:flex;justify-content:space-between;align-items:center}
-.name{font-weight:700;font-size:16px}
-.percent{font-size:27px;font-weight:750}
+.name{font-weight:700;font-size:16px}.percent{font-size:27px;font-weight:750}
 .green{color:#4ade80}.blue{color:#60a5fa}
 .track{height:13px;background:#29354d;border-radius:20px;overflow:hidden;margin:15px 0 9px}
 .fill{height:100%;border-radius:20px;transition:width .2s}
@@ -34,38 +32,35 @@ button{width:100%;padding:15px;border:0;border-radius:13px;font-size:15px;font-w
 .history-item strong{display:block;margin-bottom:5px}
 .history-empty{color:#9caec8;font-size:13px;padding:12px 0}
 footer{text-align:center;font-size:10px;color:#71829e;margin-top:20px}
+.chart-wrap{background:#0e1729;border:1px solid #29354d;border-radius:14px;padding:12px;margin-top:12px}
+canvas{display:block;width:100%;height:220px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:#b8c5d9;margin-top:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.stat{background:#202b42;border-radius:12px;padding:12px}
+.stat small{display:block;color:#9caec8;font-size:11px;margin-bottom:5px}
+.stat strong{font-size:17px}.stat .detail{display:block;color:#b8c5d9;font-size:11px;margin-top:4px}
+.chart-empty{color:#9caec8;font-size:13px;line-height:1.5;padding:16px 4px}
 </style>
 </head>
-<body>
-<main>
-<header>
-<h1>Usage Monitor</h1>
-<span class="tag">PANEL v3</span>
-</header>
+<body><main>
+<header><h1>Usage Monitor</h1><span class="tag">PANEL v4</span></header>
 
 <section class="card">
-<div class="top">
-<span class="name">Ventana de uso</span>
-<span class="percent green" id="p1">0%</span>
-</div>
+<div class="top"><span class="name">Ventana de uso</span><span class="percent green" id="p1">0%</span></div>
 <div class="track"><div class="fill greenfill" id="b1" style="width:0%"></div></div>
 <div class="sub"><span id="u1">0% utilizado</span><span id="r1">100% disponible</span></div>
 <input type="range" id="s1" min="0" max="100" value="0">
-<div class="reset">Próximo reinicio</div>
-<input type="datetime-local" id="d1">
+<div class="reset">Próximo reinicio</div><input type="datetime-local" id="d1">
 <div class="countdown" id="c1">Fecha no configurada</div>
 </section>
 
 <section class="card">
-<div class="top">
-<span class="name">Límite semanal</span>
-<span class="percent blue" id="p2">0%</span>
-</div>
+<div class="top"><span class="name">Límite semanal</span><span class="percent blue" id="p2">0%</span></div>
 <div class="track"><div class="fill bluefill" id="b2" style="width:0%"></div></div>
 <div class="sub"><span id="u2">0% utilizado</span><span id="r2">100% disponible</span></div>
 <input type="range" id="s2" min="0" max="100" value="0">
-<div class="reset">Próximo reinicio</div>
-<input type="datetime-local" id="d2">
+<div class="reset">Próximo reinicio</div><input type="datetime-local" id="d2">
 <div class="countdown" id="c2">Fecha no configurada</div>
 </section>
 
@@ -76,24 +71,30 @@ footer{text-align:center;font-size:10px;color:#71829e;margin-top:20px}
 </section>
 
 <section class="card">
-<div class="top">
-<strong>Historial de consumo</strong>
-<span class="tag" id="total">0 registros</span>
+<div class="top"><strong>Evolución del consumo</strong><span class="tag" id="chartTotal">0 puntos</span></div>
+<div class="chart-wrap">
+<div id="chartArea" class="chart-empty">Guarda al menos un registro para comenzar a ver la evolución.</div>
+<canvas id="usageChart" aria-label="Gráfico de evolución de consumo" role="img" hidden></canvas>
+<div class="legend"><span><i class="dot" style="background:#4ade80"></i>Ventana de uso</span><span><i class="dot" style="background:#60a5fa"></i>Límite semanal</span></div>
 </div>
+<div class="stats">
+<div class="stat"><small>Ventana · último cambio</small><strong id="windowChange">—</strong><span class="detail" id="windowMax">Máximo: —</span></div>
+<div class="stat"><small>Semanal · último cambio</small><strong id="weeklyChange">—</strong><span class="detail" id="weeklyMax">Máximo: —</span></div>
+</div>
+</section>
+
+<section class="card">
+<div class="top"><strong>Historial de consumo</strong><span class="tag" id="total">0 registros</span></div>
 <div id="history"><div class="history-empty">Todavía no hay registros.</div></div>
 <button class="secondary" onclick="clearHistory()">Borrar historial</button>
 </section>
-
-<p class="note">
-Los porcentajes se registran manualmente consultando Usage oficial. Las cuentas regresivas se calculan con las fechas que ingreses. El historial se almacena en este dispositivo.
-</p>
+<p class="note">Los porcentajes se registran manualmente consultando Usage oficial. Las cuentas regresivas se calculan con las fechas que ingreses. El historial y el gráfico se almacenan en este dispositivo.</p>
 <footer>CHATGPT USAGE MONITOR · JACOMN</footer>
 </main>
 
 <script>
 const ids=["s1","s2","d1","d2"];
 let historyData=[];
-
 function render(n){
  const v=Number(document.getElementById("s"+n).value);
  document.getElementById("p"+n).textContent=v+"%";
@@ -101,89 +102,90 @@ function render(n){
  document.getElementById("u"+n).textContent=v+"% utilizado";
  document.getElementById("r"+n).textContent=(100-v)+"% disponible";
 }
-
 [1,2].forEach(n=>{
  document.getElementById("s"+n).addEventListener("input",()=>render(n));
  document.getElementById("d"+n).addEventListener("change",updateCountdowns);
 });
-
 function countdown(id,target){
  const el=document.getElementById(id);
  if(!target){el.textContent="Fecha no configurada";return;}
  const diff=new Date(target).getTime()-Date.now();
  if(Number.isNaN(diff)){el.textContent="Fecha inválida";return;}
  if(diff<=0){el.textContent="Reinicio alcanzado";return;}
- const days=Math.floor(diff/86400000);
- const hours=Math.floor(diff%86400000/3600000);
- const mins=Math.floor(diff%3600000/60000);
+ const days=Math.floor(diff/86400000),hours=Math.floor(diff%86400000/3600000),mins=Math.floor(diff%3600000/60000);
  el.textContent="Faltan "+(days?days+" d ":"")+hours+" h "+mins+" min";
 }
-
-function updateCountdowns(){
- countdown("c1",document.getElementById("d1").value);
- countdown("c2",document.getElementById("d2").value);
-}
-
+function updateCountdowns(){countdown("c1",document.getElementById("d1").value);countdown("c2",document.getElementById("d2").value);}
 function saveRecord(){
- const data={};
- ids.forEach(id=>data[id]=document.getElementById(id).value);
+ const data={};ids.forEach(id=>data[id]=document.getElementById(id).value);
  localStorage.setItem("usageMonitor",JSON.stringify(data));
- const record={
- date:new Date().toLocaleString("es-CL"),
- window:Number(data.s1),
- weekly:Number(data.s2)
- };
- historyData.unshift(record);
+ historyData.unshift({date:new Date().toLocaleString("es-CL"),window:Number(data.s1),weekly:Number(data.s2)});
  historyData=historyData.slice(0,50);
  localStorage.setItem("usageHistory",JSON.stringify(historyData));
  const now=new Date().toLocaleString("es-CL");
  localStorage.setItem("usageUpdated",now);
  document.getElementById("updated").textContent=now;
- render(1);render(2);updateCountdowns();showHistory();
+ render(1);render(2);updateCountdowns();showHistory();renderChart();
 }
-
 function showHistory(){
  const box=document.getElementById("history");
  document.getElementById("total").textContent=historyData.length+" registros";
- if(!historyData.length){
-  box.innerHTML='<div class="history-empty">Todavía no hay registros.</div>';
-  return;
- }
- box.innerHTML=historyData.map(item=>
-  '<div class="history-item"><strong>'+item.date+'</strong>'+
-  'Ventana: '+item.window+'% utilizado · Semanal: '+item.weekly+'% utilizado</div>'
- ).join("");
+ if(!historyData.length){box.innerHTML='<div class="history-empty">Todavía no hay registros.</div>';return;}
+ box.innerHTML=historyData.map(item=>'<div class="history-item"><strong>'+escapeHTML(item.date)+'</strong>Ventana: '+Number(item.window)+'% utilizado · Semanal: '+Number(item.weekly)+'% utilizado</div>').join("");
 }
-
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function clearHistory(){
  if(!confirm("¿Borrar todo el historial guardado?"))return;
- historyData=[];
- localStorage.removeItem("usageHistory");
- showHistory();
+ historyData=[];localStorage.removeItem("usageHistory");showHistory();renderChart();
 }
-
+function renderChart(){
+ const canvas=document.getElementById("usageChart"),area=document.getElementById("chartArea");
+ const valid=historyData.filter(x=>Number.isFinite(Number(x.window))&&Number.isFinite(Number(x.weekly)));
+ document.getElementById("chartTotal").textContent=valid.length+" puntos";
+ if(!valid.length){
+  canvas.hidden=true;area.hidden=false;area.textContent="Guarda al menos un registro para comenzar a ver la evolución.";
+  ["windowChange","weeklyChange"].forEach(id=>document.getElementById(id).textContent="—");
+  ["windowMax","weeklyMax"].forEach(id=>document.getElementById(id).textContent="Máximo: —");return;
+ }
+ area.hidden=true;canvas.hidden=false;
+ const chronological=valid.slice().reverse(),latest=valid[0],previous=valid[1];
+ const change=(now,before)=>before===undefined?"Primer registro":((now-before)>0?"+":"")+(now-before)+" pp";
+ document.getElementById("windowChange").textContent=previous?change(Number(latest.window),Number(previous.window)):"Primer registro";
+ document.getElementById("weeklyChange").textContent=previous?change(Number(latest.weekly),Number(previous.weekly)):"Primer registro";
+ document.getElementById("windowMax").textContent="Máximo: "+Math.max(...valid.map(x=>Number(x.window)))+"%";
+ document.getElementById("weeklyMax").textContent="Máximo: "+Math.max(...valid.map(x=>Number(x.weekly)))+"%";
+ const width=Math.max(280,canvas.getBoundingClientRect().width),height=220,dpr=window.devicePixelRatio||1;
+ canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+ const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+ const left=30,right=10,top=14,bottom=28,plotW=width-left-right,plotH=height-top-bottom;
+ ctx.font="10px system-ui";ctx.textAlign="right";ctx.textBaseline="middle";
+ for(let v=0;v<=100;v+=25){
+  const y=top+plotH-(v/100)*plotH;ctx.strokeStyle="#29354d";ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();ctx.fillStyle="#9caec8";ctx.fillText(v+"%",left-7,y);
+ }
+ const xAt=i=>chronological.length===1?left+plotW/2:left+(i/(chronological.length-1))*plotW;
+ const yAt=v=>top+plotH-(Math.max(0,Math.min(100,Number(v)))/100)*plotH;
+ function drawSeries(key,color){
+  ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();
+  chronological.forEach((item,i)=>{const x=xAt(i),y=yAt(item[key]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+  chronological.forEach((item,i)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(xAt(i),yAt(item[key]),3,0,Math.PI*2);ctx.fill();});
+ }
+ drawSeries("window","#4ade80");drawSeries("weekly","#60a5fa");
+ ctx.fillStyle="#9caec8";ctx.textAlign="left";ctx.textBaseline="alphabetic";ctx.fillText("Más antiguo",left,height-7);
+ ctx.textAlign="right";ctx.fillText("Más reciente",width-right,height-7);
+}
 function load(){
  try{
   const data=JSON.parse(localStorage.getItem("usageMonitor")||"{}");
-  ids.forEach(id=>{
-   if(data[id]!==undefined)document.getElementById(id).value=data[id];
-  });
+  ids.forEach(id=>{if(data[id]!==undefined)document.getElementById(id).value=data[id];});
   historyData=JSON.parse(localStorage.getItem("usageHistory")||"[]");
   document.getElementById("updated").textContent=localStorage.getItem("usageUpdated")||"Sin registros";
- }catch(e){}
- render(1);render(2);updateCountdowns();showHistory();
+ }catch(e){historyData=[];}
+ render(1);render(2);updateCountdowns();showHistory();renderChart();
 }
-
-function openUsage(){
- window.open("https://chatgpt.com/#settings/Usage","_blank");
-}
-
-load();
-setInterval(updateCountdowns,30000);
-
-if("serviceWorker" in navigator){
- navigator.serviceWorker.register("./sw.js").catch(()=>{});
-}
+function openUsage(){window.open("https://chatgpt.com/#settings/Usage","_blank");}
+load();setInterval(updateCountdowns,30000);window.addEventListener("resize",renderChart);
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 </script>
 </body>
 </html>
